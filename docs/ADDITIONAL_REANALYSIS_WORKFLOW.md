@@ -1,35 +1,49 @@
-# Additional Reanalysis Workflow for the PanGYN DNA-PK/c-NHEJ Manuscript
+# PI Instructions for Completing the PanGYN DNA-PK/c-NHEJ Reanalysis
 
-## Purpose
+## Read this document before starting
 
-This workflow completes the additional analyses requested after manuscript v2.00 and converts the results into manuscript-ready text.
+These instructions are for completing the additional analysis required for the PanGYN DNA-PK/c-NHEJ manuscript.
 
-The workflow answers four prespecified questions:
+Do not change the scientific question, do not add new exploratory analyses, and do not modify any raw data file. The purpose of this work is to complete the predefined reanalysis, check the stability of the existing findings, and generate the final results required for manuscript v2.00.
 
-1. How strong and consistent is XRCC5/Ku80 and XRCC6/Ku70 dependency relative to LIG4 and NHEJ1/XLF?
-2. Is the Ku-versus-downstream c-NHEJ difference present within the same individual cancer models?
-3. Is the favorable CACX XRCC6 prediction result stable under repeated outer resampling?
-4. Can the analytical framework recover a known biologically determined dependency relationship when one exists?
-
-The positive control is prespecified as:
-
-**TP53 molecular status -> MDM2 dependency**
-
-Do not replace this control after inspecting the result solely to obtain a significant finding.
+If any step fails or any original number does not reproduce, stop at that point and report the problem before proceeding.
 
 ---
 
-## 1. Required raw data
+# 1. What you need before starting
 
-Use the exact DepMap Public 26Q1 and DEMETER2 v6 releases used in the original manuscript.
+You need:
 
-Create:
+- R installed
+- RStudio optional but recommended
+- the GitHub repository cloned to your computer
+- exact DepMap Public 26Q1 data files
+- DEMETER2 v6 data file
+
+Repository:
 
 ```
-data/raw/
+https://github.com/atarskushwah/PanGYN-DNAPK-Negative-Validation
 ```
 
-and place the following files inside it:
+Clone the repository:
+
+```bash
+git clone https://github.com/atarskushwah/PanGYN-DNAPK-Negative-Validation.git
+cd PanGYN-DNAPK-Negative-Validation
+```
+
+Do all analysis from the repository root folder.
+
+---
+
+# 2. Download the required data
+
+Use the exact DepMap Public 26Q1 release used in the manuscript.
+
+Do not use a later DepMap release for this reanalysis.
+
+Download the following DepMap files:
 
 ```
 Model.csv
@@ -37,18 +51,59 @@ CRISPRGeneEffect.csv
 OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv
 OmicsCNGeneWGS.csv
 OmicsSomaticMutations.csv
+```
+
+Also obtain:
+
+```
 D2_combined_gene_dep_scores.csv
 ```
 
-### Important
+from DEMETER2 v6.
 
-Do not substitute a later DepMap release for the manuscript reanalysis. The objective is to extend the original analysis, not create a new release-specific study.
+Create this folder inside the repository if it does not already exist:
 
-Do not manually edit the raw data files.
+```
+data/raw/
+```
+
+Place all six files inside this folder.
+
+The final structure must be:
+
+```
+PanGYN-DNAPK-Negative-Validation/
+│
+├── 00_check_environment.R
+├── 01_pangyn_harmonization.R
+├── 02_pangyn_comparative_cv.R
+├── 03_pangyn_codependency.R
+├── 04_generate_pangyn_figures.R
+├── 06_additional_reanalysis.R
+├── 07_generate_v2_integration.R
+├── 08_run_all_student.R
+│
+└── data/
+    └── raw/
+        ├── Model.csv
+        ├── CRISPRGeneEffect.csv
+        ├── OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv
+        ├── OmicsCNGeneWGS.csv
+        ├── OmicsSomaticMutations.csv
+        └── D2_combined_gene_dep_scores.csv
+```
+
+Do not rename columns.
+
+Do not open and resave the raw CSV files in Excel.
+
+Do not manually remove rows or columns.
 
 ---
 
-## 2. Required R packages
+# 3. Install the required R packages
+
+Open R or RStudio and run:
 
 ```r
 install.packages(c(
@@ -60,62 +115,144 @@ install.packages(c(
 ))
 ```
 
-Run the environment check:
+This is required only once on a computer.
+
+---
+
+# 4. Check the environment before analysis
+
+From the repository root run:
 
 ```bash
 Rscript 00_check_environment.R
 ```
 
-All raw files should report `FOUND`.
+Confirm that all required packages are installed.
+
+Confirm that all six raw files are reported as:
+
+```
+FOUND
+```
+
+If any file is reported as MISSING, do not continue.
+
+Correct the file location first.
 
 ---
 
-## 3. Complete execution order
+# 5. Reproduce the original analysis before running any new analysis
 
-From the repository root run:
+This is mandatory.
+
+Run:
 
 ```bash
 Rscript 01_pangyn_harmonization.R
+```
+
+Then:
+
+```bash
 Rscript 02_pangyn_comparative_cv.R
+```
+
+Then:
+
+```bash
 Rscript 03_pangyn_codependency.R
+```
+
+Then:
+
+```bash
 Rscript 04_generate_pangyn_figures.R
-N_REPEATS=100 Rscript 06_additional_reanalysis.R
-Rscript 07_generate_v2_integration.R
 ```
 
-Alternatively, after placing the raw data in `data/raw/`:
-
-```bash
-Rscript 08_run_all_student.R
-```
-
-The student-facing runner uses 50 repeats by default. For the final manuscript, rerun script 06 with:
-
-```bash
-N_REPEATS=100 Rscript 06_additional_reanalysis.R
-Rscript 07_generate_v2_integration.R
-```
+Do not run the additional analysis until the original analysis completes successfully.
 
 ---
 
-## 4. Analysis A: DNA-PK/c-NHEJ dependency distributions
+# 6. Check the original cohort numbers
 
-Genes:
+Before proceeding, confirm:
+
+```
+Pan-GYN total = 108
+CACX = 18
+OVCX = 56
+ENDOCX = 34
+Epithelial-only Pan-GYN = 89
+```
+
+Also confirm that the original output tables are regenerated.
+
+Expected files include:
+
+```
+results/tables/Table1_PanGYN_Cohort_Architecture.csv
+results/tables/Table2_PanGYN_Nested_CV_Benchmark.csv
+results/tables/Table3A_Abundance_vs_Dependency_PanGYN.csv
+results/tables/Table3B_DNAPK_Holoenzyme_CoDependency.csv
+results/tables/TableS1_PanGYN_108_CellLines_Manifest.csv
+results/tables/TableS2A_Epithelial_Sensitivity_CV.csv
+results/tables/TableS2B_DEMETER2_PRKDC_RNAi_CV.csv
+results/tables/TableS3_DEMETER2_RNAi_vs_CRISPR_Concordance.csv
+```
+
+If the cohort numbers or main manuscript values differ materially from the existing manuscript, stop and report the discrepancy.
+
+Do not continue to the new analysis until this is resolved.
+
+---
+
+# 7. Run the additional reanalysis
+
+For the final analysis use 100 repeated outer cross-validation cycles.
+
+Run:
+
+```bash
+N_REPEATS=100 Rscript 06_additional_reanalysis.R
+```
+
+On Windows PowerShell, if the command above does not work, use:
+
+```powershell
+$env:N_REPEATS="100"
+Rscript 06_additional_reanalysis.R
+```
+
+This script performs four predefined analyses.
+
+---
+
+# 8. Analysis 1: dependency distribution
+
+The analysis summarizes CRISPR dependency for:
 
 - XRCC5 / Ku80
 - XRCC6 / Ku70
 - LIG4
 - NHEJ1 / XLF
 
-Cohorts:
+in:
 
-- pooled Pan-GYN
+- Pan-GYN
 - CACX
 - OVCX
 - ENDOCX
 - epithelial-only Pan-GYN
 
-For every gene/cohort combination the script reports:
+The output is:
+
+```
+results/additional/TableS4_DNAPK_cNHEJ_Dependency_Distributions.csv
+```
+
+Check that each gene and each cohort is present.
+
+The table reports:
 
 - N
 - mean
@@ -127,67 +264,58 @@ For every gene/cohort combination the script reports:
 - IQR
 - minimum
 - maximum
-- number and percentage with Chronos < -0.5
-- number and percentage with Chronos < -1.0
+- number and percentage below -0.5
+- number and percentage below -1.0
 
-Output:
+Use the continuous Chronos values as the main result.
 
-```
-results/additional/TableS4_DNAPK_cNHEJ_Dependency_Distributions.csv
-```
+The -0.5 and -1.0 thresholds are descriptive summaries only.
 
-### Interpretation
-
-The continuous Chronos values are the primary result.
-
-The <-0.5 and <-1.0 summaries are descriptive thresholds and should not be described as universal DepMap definitions of essentiality.
-
-Do not describe Ku dependency as "comparatively constrained" unless the observed distribution supports that wording. The current committed data support strong dependency, not uniformly narrow variance.
+Do not describe them as universal definitions of gene essentiality.
 
 ---
 
-## 5. Analysis B: paired Ku versus downstream c-NHEJ dependency
+# 9. Analysis 2: paired Ku versus downstream c-NHEJ comparison
 
-Within the same cancer model compare:
+The analysis compares dependency within the same cell line for:
 
-- XRCC5 vs LIG4
-- XRCC5 vs NHEJ1
-- XRCC6 vs LIG4
-- XRCC6 vs NHEJ1
+- XRCC5 versus LIG4
+- XRCC5 versus NHEJ1
+- XRCC6 versus LIG4
+- XRCC6 versus NHEJ1
 
-The analysis reports:
-
-- median Ku dependency
-- median downstream dependency
-- median paired difference
-- mean paired difference
-- number and percentage of models with stronger Ku dependency
-- paired Wilcoxon signed-rank test
-- Holm-adjusted P value
-
-Output:
+The output is:
 
 ```
 results/additional/TableS5_Paired_Ku_vs_Downstream_cNHEJ.csv
 ```
 
-### Biological question
+The table reports:
 
-This analysis determines whether the difference between Ku and downstream c-NHEJ factors is present within individual cancer models rather than being produced by differences in lineage composition.
+- paired N
+- median Ku dependency
+- median downstream dependency
+- median paired difference
+- mean paired difference
+- number and percentage of models in which Ku is more negatively dependent
+- paired Wilcoxon P value
+- Holm-adjusted P value
+
+The biological question is whether the stronger Ku dependency is present within individual cancer models.
+
+Do not describe this as a mechanistic experiment.
+
+It is a functional dependency comparison.
 
 ---
 
-## 6. Analysis C: CACX XRCC6 stability
+# 10. Analysis 3: CACX XRCC6 stability
 
-The original analysis identified an apparently favorable CACX XRCC6 transcriptomic prediction result in a small cervical cohort.
+The original analysis showed a favorable XRCC6 prediction result in the small cervical cancer cohort.
 
-This extension repeats the complete 5-fold outer evaluation many times.
+Because CACX contains only 18 models, this result must be tested for stability.
 
-Recommended final run:
-
-```bash
-N_REPEATS=100 Rscript 06_additional_reanalysis.R
-```
+The script repeats the complete outer 5-fold evaluation 100 times.
 
 Outputs:
 
@@ -196,37 +324,37 @@ results/additional/TableS6_CACX_XRCC6_Stability.csv
 results/additional/TableS6_CACX_XRCC6_OOF_Predictions.csv
 ```
 
-For each repeated outer cross-validation cycle the script reports:
+After the run, calculate or read:
 
-- model RMSE
-- null RMSE
-- Delta_RMSE
-- out-of-fold Pearson R
-- median number of active features
+```
+Median Delta_RMSE
+Percentage of repeats with Delta_RMSE < 0
+Median out-of-fold Pearson R
+```
 
-### Prespecified interpretation rule
+Use the following rule exactly.
 
-Treat the CACX XRCC6 finding as reasonably stable only if all three are satisfied:
+Treat the CACX XRCC6 result as reasonably stable only if all three conditions are met:
 
 1. median Delta_RMSE < 0
-2. at least 70% of repeats have Delta_RMSE < 0
+2. at least 70% of repeated runs have Delta_RMSE < 0
 3. median out-of-fold Pearson R > 0
 
-If these conditions are not met, describe the initial favorable CACX result as unstable under repeated resampling and non-generalizing.
+If any of these conditions fail, the result should be treated as unstable under repeated resampling.
 
-Do not create a new threshold after seeing the result.
+Do not change this rule after seeing the result.
 
 ---
 
-## 7. Analysis D: positive-control validation
+# 11. Analysis 4: biological positive control
 
-Prespecified control:
+The predefined positive control is:
 
-**TP53 molecular status -> MDM2 CRISPR dependency**
+```
+TP53 molecular status -> MDM2 dependency
+```
 
-Expected biological direction:
-
-TP53-wild-type models should show stronger MDM2 dependency than TP53-altered models.
+The expected biological direction is stronger MDM2 dependency in TP53-wild-type models than in TP53-altered models.
 
 Outputs:
 
@@ -235,91 +363,138 @@ results/additional/TableS7_TP53_MDM2_Positive_Control.csv
 results/additional/TableS7_TP53_MDM2_Positive_Control_CV.csv
 ```
 
-The script tests:
+Check:
 
-1. difference in MDM2 dependency between TP53-WT and TP53-altered models
-2. repeated out-of-fold prediction from TP53 status
-3. comparison with an intercept-only null
+- TP53-WT N
+- TP53-altered N
+- median MDM2 dependency in TP53-WT
+- median MDM2 dependency in TP53-altered
+- Wilcoxon P value
+- median Delta_RMSE
+- percentage of repeated runs with Delta_RMSE < 0
+- median out-of-fold Pearson R
 
-### Supportive result
+Do not replace this positive control with another gene pair simply because the result is unfavorable.
 
-The control is supportive when:
-
-- MDM2 dependency is more negative in TP53-WT models, and
-- median Delta_RMSE is < 0 across repeated validation.
-
-Do not replace the positive control after examining the result merely to obtain significance.
+If the result is not supportive, report it as it is.
 
 ---
 
-## 8. Final summary file
+# 12. Read the automatic decision summary
 
-After script 06 finishes, inspect:
+After script 06 completes, open:
 
 ```
 results/additional/analysis_decision_summary.txt
 ```
 
-This is the first file the student should send to the PI.
+This file summarizes the main numerical findings.
 
-Then inspect all Table S4-S7 outputs.
+Do not rely on this file alone.
+
+Cross-check all reported values against Tables S4-S7.
 
 ---
 
-## 9. Automatic manuscript integration
+# 13. Generate manuscript-ready integration text
 
-Run:
+After all analyses complete successfully, run:
 
 ```bash
 Rscript 07_generate_v2_integration.R
 ```
 
-This generates:
+This creates:
 
 ```
 results/manuscript/v2_integration_ready_to_paste.md
 ```
 
-It contains manuscript-ready additions for:
+This file contains draft additions for:
 
 - Methods
-- Results section 3.1
+- Results
 - Discussion
-- CACX XRCC6 stability interpretation
+- CACX XRCC6 interpretation
 - positive-control interpretation
 
-The generated text must still be checked against the final output tables before insertion into the manuscript.
+Do not paste this text directly into the manuscript without checking every number against the final tables.
+
+The PI will make the final manuscript wording decision.
 
 ---
 
-## 10. Analyses that should NOT be added
+# 14. Files to send to the PI
 
-Do not expand the study into:
-
-- TCGA survival analysis
-- arbitrary drug-sensitivity correlations
-- immune infiltration/deconvolution
-- docking
-- broad enrichment fishing
-- ROC/nomogram construction
-- additional machine-learning algorithms without a prespecified biological rationale
-
-The objective is to strengthen the biological interpretation and validation of the existing study, not create a second study.
-
----
-
-## 11. Files to return to the PI after analysis
-
-Send only the following small files unless the PI asks for raw data:
+After completing the analysis, send these files:
 
 ```
 results/additional/TableS4_DNAPK_cNHEJ_Dependency_Distributions.csv
 results/additional/TableS5_Paired_Ku_vs_Downstream_cNHEJ.csv
 results/additional/TableS6_CACX_XRCC6_Stability.csv
+results/additional/TableS6_CACX_XRCC6_OOF_Predictions.csv
 results/additional/TableS7_TP53_MDM2_Positive_Control.csv
 results/additional/TableS7_TP53_MDM2_Positive_Control_CV.csv
 results/additional/analysis_decision_summary.txt
 results/manuscript/v2_integration_ready_to_paste.md
 ```
 
-Also report any warnings or errors shown by R.
+Also send:
+
+- any warning generated by R
+- any error message
+- any difference from the expected cohort numbers
+- any difference from the original manuscript results
+
+Do not send the large raw DepMap files unless specifically requested.
+
+---
+
+# 15. What not to do
+
+Do not add:
+
+- TCGA survival analysis
+- drug-response screening
+- immune infiltration analysis
+- docking
+- pathway enrichment fishing
+- ROC curves
+- nomograms
+- additional machine-learning algorithms
+- new candidate genes selected after seeing the results
+
+These analyses are outside the scope of the present manuscript.
+
+---
+
+# 16. Scientific interpretation to maintain
+
+The analysis is testing the following biological structure:
+
+1. XRCC5/Ku80 and XRCC6/Ku70 are strongly required for baseline cell fitness.
+2. LIG4 and NHEJ1 show substantially weaker baseline dependency.
+3. This difference should be evaluated within individual cancer models.
+4. Baseline molecular profiles do not reproducibly explain variation in Ku or PRKDC dependency.
+5. Functional requirement during unperturbed proliferation is not equivalent to biochemical position within c-NHEJ.
+6. DNA damage-induced functional measurements may be more informative than basal molecular abundance for evaluating pathway activity.
+
+Do not claim that the present analysis proves a new DNA repair mechanism.
+
+Do not convert correlation or co-dependency into causation.
+
+---
+
+# 17. Final stopping point for the student
+
+Your analysis is complete when:
+
+- the original analysis reproduces
+- Tables S4-S7 are generated
+- the CACX XRCC6 stability result is classified using the predefined rule
+- the TP53-MDM2 positive-control result is reported
+- the decision summary is checked
+- the manuscript integration file is generated
+- all requested output files are sent to the PI
+
+At that point, do not make further analytical changes unless instructed by the PI.
