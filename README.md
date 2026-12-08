@@ -46,3 +46,75 @@ This repository houses the reproducible R computational pipeline, harmonized sum
 
 ## Citation
 If you use these workflows or benchmark tables, please cite `https://github.com/atarskushwah/PanGYN-DNAPK-Negative-Validation` alongside the Broad Institute DepMap Public 26Q1 and DEMETER2 v6 releases.
+
+
+---
+
+## Additional Reanalysis for Manuscript v2.00
+
+A student-facing extension workflow has been added to complete the prespecified reanalysis and generate manuscript-ready integration text.
+
+### Start here
+
+Read:
+
+- `docs/ADDITIONAL_REANALYSIS_WORKFLOW.md` — complete data-to-results workflow
+- `docs/STUDENT_ANALYSIS_QC_CHECKLIST.md` — QC checklist before interpretation
+- `docs/MANUSCRIPT_V2_INTEGRATION_GUIDE.md` — where and how to integrate results into manuscript v2.00
+
+### Required data
+
+Restore the exact DepMap Public 26Q1 and DEMETER2 v6 files under `data/raw/`:
+
+```
+Model.csv
+CRISPRGeneEffect.csv
+OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv
+OmicsCNGeneWGS.csv
+OmicsSomaticMutations.csv
+D2_combined_gene_dep_scores.csv
+```
+
+### Student execution
+
+Check the environment:
+
+```bash
+Rscript 00_check_environment.R
+```
+
+Run the complete workflow:
+
+```bash
+Rscript 08_run_all_student.R
+```
+
+For the final manuscript, rerun the additional stability analysis with 100 repeated outer CV cycles:
+
+```bash
+N_REPEATS=100 Rscript 06_additional_reanalysis.R
+Rscript 07_generate_v2_integration.R
+```
+
+### New outputs
+
+The additional analysis generates:
+
+- `TableS4_DNAPK_cNHEJ_Dependency_Distributions.csv`
+- `TableS5_Paired_Ku_vs_Downstream_cNHEJ.csv`
+- `TableS6_CACX_XRCC6_Stability.csv`
+- `TableS6_CACX_XRCC6_OOF_Predictions.csv`
+- `TableS7_TP53_MDM2_Positive_Control.csv`
+- `TableS7_TP53_MDM2_Positive_Control_CV.csv`
+- `analysis_decision_summary.txt`
+- `v2_integration_ready_to_paste.md`
+
+These files are written under `results/additional/` and `results/manuscript/`.
+
+### Interpretation rules
+
+- Treat continuous Chronos values as the primary evidence.
+- Use <-0.5 and <-1.0 only as descriptive summaries.
+- Do not describe Ku dependency as uniformly constrained unless supported by the observed distribution.
+- Treat the CACX XRCC6 prediction as stable only if the prespecified repeated-CV criteria are met.
+- Keep TP53 status -> MDM2 dependency as the prespecified positive control; do not replace it after seeing the result solely to obtain significance.
